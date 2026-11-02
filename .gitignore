@@ -1,0 +1,8 @@
+.env
+Config/Local.xcconfig
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+.code-review-graph/

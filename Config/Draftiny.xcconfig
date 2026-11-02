@@ -1,0 +1,14 @@
+// Committed defaults for Draftiny. Personal signing values live in the
+// gitignored Config/Local.xcconfig, included last so they win.
+//
+// MARKETING_VERSION and CURRENT_PROJECT_VERSION are NOT here: ./deploy bumps
+// them in project.yml and project.pbxproj.
+//
+// The OTA manifest URL cannot be set here either: an xcconfig reads the `//`
+// in a URL as a comment. ./deploy passes DRAFTINY_OTA_MANIFEST_URL on the
+// xcodebuild command line instead.
+
+DRAFTINY_BUNDLE_ID = com.example.draftiny
+DRAFTINY_OTA_MANIFEST_URL =
+
+#include? "Local.xcconfig"
