@@ -14,6 +14,7 @@ final class EditorViewController: UIViewController, UITextViewDelegate {
     private var pendingSave: Task<Void, Never>?
     private var isDirty = false
     private var lastTextHeight: CGFloat = 0
+    private var didSyncMirror = false
 
     // TextKit 1: the jump to the end is exact. TextKit 2 estimates the height of
     // text it hasn't laid out yet, so on long drafts the first scroll lands short.
@@ -90,6 +91,14 @@ final class EditorViewController: UIViewController, UITextViewDelegate {
         button.accessibilityLabel = label
         button.addTarget(self, action: action, for: .touchUpInside)
         button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !didSyncMirror else { return }
+        didSyncMirror = true
+        let store = store
+        writer.async { store.syncMirror() }
     }
 
     override func viewDidLayoutSubviews() {

@@ -6,6 +6,11 @@ is up and the caret sits after the last character of your draft.
 - One plain-text page, saved as you type (`Application Support/Draftiny/draft.txt`).
 - **New page** moves the current text to **History**; tap a History entry to bring it back.
 - **Share** sends the text through the standard iOS share sheet.
+- **iCloud Drive mirror**: every save is copied to iCloud Drive › Draftiny, so the
+  Mac sees the latest pages in Finder: `Draft.txt` is the current page, and
+  `History/` holds one `.txt` per History entry, named by date and first line.
+  It is one-way (phone → iCloud): edits made to those files on the Mac are
+  overwritten by the next save on the phone. See `CloudMirror.swift`.
 
 Launch speed is the feature: UIKit only, no storyboard, no third-party
 dependencies, and the draft is read synchronously before the first frame.
@@ -59,4 +64,7 @@ Installed builds also have an **Install Latest** Home Screen quick action
   overriding the committed defaults in `Config/Draftiny.xcconfig`.
 
 The bundle ID must be registered as an App ID on the Apple developer portal, and
-the phone's UDID registered before the build.
+the phone's UDID registered before the build. The App ID also needs the **iCloud**
+capability (CloudKit/iCloud Documents) with the container `iCloud.<bundle ID>`
+assigned to it; automatic signing normally adds both, but if the export fails on
+iCloud, add them by hand under Identifiers on the portal.

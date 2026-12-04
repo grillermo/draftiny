@@ -16,6 +16,7 @@
 		78F68F12A93B98DCA5CA53F4 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B78261908125489EF419A5B9 /* AppDelegate.swift */; };
 		8DDDC09DE1B6DB82998BE377 /* EditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C386C8E923E6E0563ED7EA4 /* EditorViewController.swift */; };
 		CBC83E0497B402E571D1B3A0 /* AppQuickActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824817D74900CD785EAD753B /* AppQuickActionTests.swift */; };
+		EE52526C061CEACE06790C7A /* CloudMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE2B82079D2687900AC3FC81 /* CloudMirror.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +40,8 @@
 		6F29A0FF192463B34A44E471 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		824817D74900CD785EAD753B /* AppQuickActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppQuickActionTests.swift; sourceTree = "<group>"; };
 		8677FB442CAE191B38AFE9CB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9A4069BAF9629A3CA1913ADE /* Draftiny.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Draftiny.entitlements; sourceTree = "<group>"; };
+		AE2B82079D2687900AC3FC81 /* CloudMirror.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudMirror.swift; sourceTree = "<group>"; };
 		B6063F9B7E6887AA788564D7 /* HistoryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryViewController.swift; sourceTree = "<group>"; };
 		B78261908125489EF419A5B9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		D1705CE136784F3200C7B913 /* DraftStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftStoreTests.swift; sourceTree = "<group>"; };
@@ -51,6 +54,8 @@
 				B78261908125489EF419A5B9 /* AppDelegate.swift */,
 				30836CDF0083EC4A2A21DED4 /* AppQuickAction.swift */,
 				67AF4217BC9932678F26E6FE /* Assets.xcassets */,
+				AE2B82079D2687900AC3FC81 /* CloudMirror.swift */,
+				9A4069BAF9629A3CA1913ADE /* Draftiny.entitlements */,
 				316605C9A607F0CFB4D33CC6 /* DraftStore.swift */,
 				3C386C8E923E6E0563ED7EA4 /* EditorViewController.swift */,
 				B6063F9B7E6887AA788564D7 /* HistoryViewController.swift */,
@@ -105,6 +110,7 @@
 			buildPhases = (
 				521385AD03A610D85534620A /* Sources */,
 				440FF97B5BFE8A0E09C204B1 /* Resources */,
+				B28C800BBAA4A82ED03636B0 /* iCloud Drive folder */,
 			);
 			buildRules = (
 			);
@@ -180,6 +186,29 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		B28C800BBAA4A82ED03636B0 /* iCloud Drive folder */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "iCloud Drive folder";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "plist=\"$TARGET_BUILD_DIR/$INFOPLIST_PATH\"\nkey=\"NSUbiquitousContainers:iCloud.$PRODUCT_BUNDLE_IDENTIFIER\"\n# Already there (Info.plist not regenerated): leave it, or the file\n# changes after it was signed.\n/usr/libexec/PlistBuddy -c \"Print :$key\" \"$plist\" >/dev/null 2>&1 && exit 0\n/usr/libexec/PlistBuddy -c \"Delete :NSUbiquitousContainers\" \"$plist\" 2>/dev/null || true\n/usr/libexec/PlistBuddy \\\n  -c \"Add :NSUbiquitousContainers dict\" \\\n  -c \"Add :$key dict\" \\\n  -c \"Add :$key:NSUbiquitousContainerIsDocumentScopePublic bool true\" \\\n  -c \"Add :$key:NSUbiquitousContainerName string Draftiny\" \\\n  -c \"Add :$key:NSUbiquitousContainerSupportedFolderLevels string Any\" \\\n  \"$plist\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		17E881D44F5AF0943F73DF6D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -196,6 +225,7 @@
 			files = (
 				78F68F12A93B98DCA5CA53F4 /* AppDelegate.swift in Sources */,
 				442D2A5B4AE2C2743D246713 /* AppQuickAction.swift in Sources */,
+				EE52526C061CEACE06790C7A /* CloudMirror.swift in Sources */,
 				6B591C9BA947410D5BC7B8CA /* DraftStore.swift in Sources */,
 				8DDDC09DE1B6DB82998BE377 /* EditorViewController.swift in Sources */,
 				17EAAE2AB228B92690A3D8DA /* HistoryViewController.swift in Sources */,
@@ -297,9 +327,11 @@
 			baseConfigurationReference = 63D9DE37595612FC9117CAA3 /* Draftiny.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Draftiny/Draftiny.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Draftiny/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -404,9 +436,11 @@
 			baseConfigurationReference = 63D9DE37595612FC9117CAA3 /* Draftiny.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Draftiny/Draftiny.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Draftiny/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

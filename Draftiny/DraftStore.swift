@@ -21,17 +21,33 @@ nonisolated final class DraftStore: Sendable {
 
     let draftURL: URL
     let historyURL: URL
+    /// Where every save is copied for the Mac (iCloud Drive); nil keeps it local.
+    let mirror: CloudMirror?
 
-    init(directory: URL) {
+    init(directory: URL, mirror: CloudMirror? = nil) {
         draftURL = directory.appendingPathComponent("draft.txt")
         historyURL = directory.appendingPathComponent("history.json")
+        self.mirror = mirror
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
-    /// The app's own store, in Application Support (backed up, never purged).
+    /// The app's own store, in Application Support (backed up, never purged),
+    /// mirrored to iCloud Drive.
     static func appDefault() -> DraftStore {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return DraftStore(directory: base.appendingPathComponent("Draftiny", isDirectory: true))
+        return DraftStore(
+            directory: base.appendingPathComponent("Draftiny", isDirectory: true),
+            mirror: .iCloudDrive()
+        )
+    }
+
+    /// Copies the draft and all of History to the mirror. Run once per launch,
+    /// off the main thread, so pages written before iCloud was reachable (or
+    /// before the mirror existed) still reach the Mac.
+    func syncMirror() {
+        guard let mirror else { return }
+        mirror.saveDraft(loadDraft())
+        mirror.syncHistory(loadHistory())
     }
 
     // MARK: Draft
@@ -42,6 +58,7 @@ nonisolated final class DraftStore: Sendable {
 
     func saveDraft(_ text: String) {
         try? Data(text.utf8).write(to: draftURL, options: [.atomic])
+        mirror?.saveDraft(text)
     }
 
     // MARK: History
@@ -54,6 +71,7 @@ nonisolated final class DraftStore: Sendable {
     private func saveHistory(_ entries: [HistoryEntry]) {
         guard let data = try? JSONEncoder().encode(entries) else { return }
         try? data.write(to: historyURL, options: [.atomic])
+        mirror?.syncHistory(entries)
     }
 
     /// Puts `text` at the top of History. Blank text, and text identical to the

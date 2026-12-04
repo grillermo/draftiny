@@ -57,6 +57,56 @@ struct DraftStoreTests {
     }
 
     @Test
+    func theMirrorGetsTheDraftAndOneFilePerHistoryEntry() throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("CloudMirror-\(UUID().uuidString)", isDirectory: true)
+        let mirrored = DraftStore(
+            directory: dir.appendingPathComponent("local"),
+            mirror: CloudMirror(directory: dir.appendingPathComponent("cloud"))
+        )
+        let cloud = dir.appendingPathComponent("cloud")
+        let history = cloud.appendingPathComponent(CloudMirror.historyFolder)
+
+        mirrored.saveDraft("current page")
+        mirrored.archive("Shopping list\nmilk", date: Date(timeIntervalSince1970: 1))
+        mirrored.archive("a/b: notes", date: Date(timeIntervalSince1970: 2))
+
+        let draft = try String(contentsOf: cloud.appendingPathComponent(CloudMirror.draftName), encoding: .utf8)
+        #expect(draft == "current page")
+        let names = CloudMirror.presentNames(in: history)
+        #expect(names.count == 2)
+        #expect(names.contains { $0.hasSuffix(" Shopping list milk.txt") })
+        #expect(names.contains { $0.hasSuffix(" a-b- notes.txt") })
+
+        let gone = try #require(mirrored.loadHistory().first { $0.text == "a/b: notes" })
+        mirrored.removeHistoryEntry(id: gone.id)
+        let left = CloudMirror.presentNames(in: history)
+        #expect(left.count == 1)
+        let text = try String(contentsOf: history.appendingPathComponent(left.first!), encoding: .utf8)
+        #expect(text == "Shopping list\nmilk")
+    }
+
+    @Test
+    func entriesFromTheSameSecondGetDistinctFiles() {
+        let date = Date(timeIntervalSince1970: 5)
+        let entries = [
+            HistoryEntry(id: UUID(), date: date, text: "same"),
+            HistoryEntry(id: UUID(), date: date, text: "same"),
+        ]
+        #expect(CloudMirror.fileNames(for: entries).count == 2)
+    }
+
+    @Test
+    func placeholdersOfUndownloadedFilesCountAsPresent() throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Placeholders-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data().write(to: dir.appendingPathComponent(".old page.txt.icloud"))
+        try Data().write(to: dir.appendingPathComponent("new page.txt"))
+        #expect(CloudMirror.presentNames(in: dir) == ["old page.txt", "new page.txt"])
+    }
+
+    @Test
     func historyPreviewCollapsesLinesAndSkipsBlankOnes() {
         #expect(HistoryPreview.title(for: "\n  Title  \n\nbody line\n") == "Title body line")
     }

@@ -33,9 +33,37 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
+        # iCloud Drive: the draft and History are mirrored for the Mac (CloudMirror).
+        CODE_SIGN_ENTITLEMENTS: Draftiny/Draftiny.entitlements
         # Launch speed: whole-module optimisation, no dead-weight frameworks.
         SWIFT_COMPILATION_MODE: wholemodule
         DEAD_CODE_STRIPPING: YES
+        # The iCloud script below edits the built Info.plist.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    postBuildScripts:
+      # NSUbiquitousContainers shows the iCloud container in Finder / Files as
+      # iCloud Drive › Draftiny. Its key is the container ID, which follows the
+      # personal bundle ID, and Xcode does not expand $(...) in plist *keys*, so
+      # it is written here, into the built Info.plist, before code signing.
+      - name: iCloud Drive folder
+        basedOnDependencyAnalysis: false
+        # Declared so it runs after Xcode writes the Info.plist, not before.
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+        script: |
+          plist="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          key="NSUbiquitousContainers:iCloud.$PRODUCT_BUNDLE_IDENTIFIER"
+          # Already there (Info.plist not regenerated): leave it, or the file
+          # changes after it was signed.
+          /usr/libexec/PlistBuddy -c "Print :$key" "$plist" >/dev/null 2>&1 && exit 0
+          /usr/libexec/PlistBuddy -c "Delete :NSUbiquitousContainers" "$plist" 2>/dev/null || true
+          /usr/libexec/PlistBuddy \
+            -c "Add :NSUbiquitousContainers dict" \
+            -c "Add :$key dict" \
+            -c "Add :$key:NSUbiquitousContainerIsDocumentScopePublic bool true" \
+            -c "Add :$key:NSUbiquitousContainerName string Draftiny" \
+            -c "Add :$key:NSUbiquitousContainerSupportedFolderLevels string Any" \
+            "$plist"
     info:
       path: Draftiny/Info.plist
       properties:
